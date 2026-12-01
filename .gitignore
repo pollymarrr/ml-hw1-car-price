@@ -1,0 +1,8 @@
+.vscode-browser/
+.DS_Store
+._*
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+.env
