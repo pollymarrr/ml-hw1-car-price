@@ -8,3 +8,4 @@ ydata-profiling==4.18.4
 ipywidgets==8.1.9
 ipykernel==7.4.0
 setuptools==80.10.2
+streamlit==1.67.0
