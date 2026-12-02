@@ -1,5 +1,6 @@
 import pickle
 from pathlib import Path
+from threading import RLock
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -29,6 +30,11 @@ def load_model():
 @st.cache_data
 def load_data():
     return pd.read_csv(ROOT / "cars_eda.csv")
+
+
+@st.cache_resource
+def get_plot_lock():
+    return RLock()
 
 
 def prepare_input(data, model):
@@ -122,7 +128,7 @@ with csv_tab:
         except (ValueError, UnicodeError, pd.errors.ParserError) as error:
             st.error(str(error))
 
-with eda_tab:
+with eda_tab, get_plot_lock():
     st.subheader("Обучающая выборка после обработки")
     st.caption("Графики построены по тем же 5840 строкам, которые использовались в ноутбуке после удаления повторов и заполнения пропусков.")
     chart = st.selectbox("График", ["Распределение цены", "Мощность и цена", "Цена и коробка передач", "Корреляции"])
@@ -144,7 +150,7 @@ with eda_tab:
     st.pyplot(fig)
     plt.close(fig)
 
-with weights_tab:
+with weights_tab, get_plot_lock():
     st.subheader("Коэффициенты Ridge")
     coefficients = pd.Series(model["model"].coef_, index=model["preprocessor"].get_feature_names_out())
     group = st.radio("Группа признаков", ["Числовые", "Категории"], horizontal=True)
